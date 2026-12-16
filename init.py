@@ -1,8 +1,7 @@
 """Your kelpye configuration: kelpye runs activate(api) when it starts.
 
 api.system_init() applies kelpye's defaults, which enable the bundled Plugins
-(editing, evil, which-key, completion) and bind the SPC leader. Read them in
-    /home/bork/dev/kelpye/src/kelpye/system-init.py
+(editing, evil, which-key, completion) and bind the SPC leader. 
 Delete that line to start from a bare core and configure everything here.
 Later settings win, and describe-setting shows which file set a value.
 
@@ -105,10 +104,10 @@ NORMAL_KEYS = (
     # KeyBind("<f11>", "dap-step-out"),
     # KeyBind("<f12>", "dap-continue"),
 
-    # terminal / Claude Code, from anywhere (Emacs binds these in every state)
-    # TODO: implement a terminal Buffer and a Claude Code toggle.
+    # terminal: starts *main-term* the first time, then goes to it
+    KeyBind("C-;", "terminal-new", {"name": "*main-term*"}),
+    # TODO: a Claude Code toggle.
     # KeyBind("C-.", "claude-toggle"),
-    # KeyBind("C-;", "claude-toggle"),
 
     # Eval expression under cursor (org / elisp modes)
     # TODO: implement evaluating the Python expression before point.
@@ -126,13 +125,13 @@ NORMAL_KEYS = (
 # TODO: implement markdown rendering and mode-local keymaps.
 #     KeyBind("SPC m", "markdown-toggle-markup-hiding")
 
-from kelpye.interfaces.core_settings import AGENT_SCOPES
-from kelpye.interfaces.plugins.evil import NORMAL, VISUAL
+from kelpye.interfaces.core_settings import AGENT_PERMISSIONS
+from kelpye_core_plugins.evil.interfaces import NORMAL, VISUAL
 
 def activate(api):
     api.system_init()
 
-    api.values.update(AGENT_SCOPES, {"agent-attach": "allow"})
+    api.values.update(AGENT_PERMISSIONS, {"agent-attach": "allow"})
 
     for state in (NORMAL, VISUAL):
         api.state_keymap(state).bind(*LEADER)
