@@ -114,6 +114,12 @@ NORMAL_KEYS = (
     # KeyBind("C-s C-o", "eval-last-expression"),
 )
 
+# Buffer cycling in normal, visual and terminal states.
+BUFFER_CYCLE_KEYS = (
+    KeyBind("<f1>", "previous-buffer"),
+    KeyBind("<f2>", "next-buffer"),
+)
+
 # Jumping (flash) and expand-region.
 # TODO: implement an avy-style char-timer jump (normal, visual, operator states).
 #     KeyBind("s", "jump-char-timer")
@@ -127,6 +133,7 @@ NORMAL_KEYS = (
 
 from kelpye.interfaces.core_settings import AGENT_PERMISSIONS
 from kelpye_core_plugins.evil.interfaces import NORMAL, VISUAL
+from kelpye_core_plugins.terminal.interfaces import TERMINAL, TERMINAL_TYPE
 
 def activate(api):
     api.system_init()
@@ -136,3 +143,8 @@ def activate(api):
     for state in (NORMAL, VISUAL):
         api.state_keymap(state).bind(*LEADER)
     api.state_keymap(NORMAL).bind(*NORMAL_KEYS)
+    for state in (NORMAL, VISUAL):
+        api.state_keymap(state).bind(*BUFFER_CYCLE_KEYS)
+    # The terminal Plugin binds its TERMINAL Keymap at the terminal Buffer Type,
+    # so bind there too: otherwise its catch-all default sends the key to the shell.
+    api.at(TERMINAL_TYPE).state_keymap(TERMINAL).bind(*BUFFER_CYCLE_KEYS)
