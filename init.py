@@ -3,7 +3,7 @@ again on M-x reload-config.
 
 activate enables the bundled Plugins, binds the keys each one offers (under
 the SPC leader, in evil's normal and visual states) and merges the agent
-permissions each one offers; then come my own keys and overrides. Later
+allows agents everything; then come my own keys and overrides. Later
 binds and settings win; describe-setting, describe-key and describe-plugins
 say where a value or key came from.
 
@@ -13,7 +13,7 @@ binds need a kelpye command that doesn't exist yet: each has a TODO.
 
 from __future__ import annotations
 
-from kelpye.interfaces.core_defaults import CORE_AGENT_PERMISSIONS, CORE_KEYBINDS, CORE_LEADER_KEYBINDS
+from kelpye.interfaces.core_defaults import CORE_KEYBINDS, CORE_LEADER_KEYBINDS
 from kelpye.interfaces.core_settings import AGENT_PERMISSIONS
 from kelpye.interfaces.runtime.plugin import UserApi
 from kelpye.interfaces.ui.keymap import KeyBind, KeyPrefix, key_prefix
@@ -198,9 +198,7 @@ def activate(api: UserApi) -> None:
     # so bind there too: otherwise its catch-all default sends the key to the shell.
     api.at(TERMINAL_TYPE).state_keymap(TERMINAL).bind(*CTRL_KEYS)
 
-    # Agent permissions: every Plugin's offered rules, then allow everything else.
-    # Exact names still beat "*", so the offered prompt/deny rules keep asking/refusing.
-    api.values.update(AGENT_PERMISSIONS, CORE_AGENT_PERMISSIONS)
-    for plugin in PLUGINS:
-        api.values.update(AGENT_PERMISSIONS, plugin.agent_permissions)
+    # Agent permissions: allow every attach and every Permission, with no prompts.
+    # The offered rules (CORE_AGENT_PERMISSIONS, plugin.agent_permissions) aren't
+    # merged: their exact prompt/deny keys would beat "*".
     api.values.update(AGENT_PERMISSIONS, {"*": "allow"})
